@@ -23,6 +23,9 @@ cur.execute(
     url TEXT NOT NULL
 )""")
 
+original = ["ルミナス / 音ノ瀬らこ (Official MV)", "MklYo2c3QmM"]
+cur.execute("INSERT INTO music (title, url) VALUES (?, ?)", (original[0], original[1]))
+
 for item in response.json()["items"]:
     title = item["snippet"]["title"]
     url = item['snippet']['resourceId']['videoId']
