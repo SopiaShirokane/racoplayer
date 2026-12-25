@@ -10,26 +10,34 @@ import os
 API_KEY = os.getenv("API_KEY")
 
 response = requests.get(
-    "https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&playlistId=PLWzEr1iWdJ1jQwJL0OXHS_Z1AgLR5rAa7&maxResults=50",
+    "https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&playlistId=PLp8b6eqrLbDoG1zpmBNq8fklvtkbelcBM&maxResults=50",
     params={"key": API_KEY})
 
-con = sqlite3.connect("music.db")
+con = sqlite3.connect("talents_covers.db")
 cur = con.cursor()
 
-cur.execute("DROP TABLE IF EXISTS music")
+cur.execute("DROP TABLE IF EXISTS talents_covers")
 cur.execute(
-    """CREATE TABLE IF NOT EXISTS music (
+    """CREATE TABLE IF NOT EXISTS talents_covers (
     title TEXT NOT NULL,
     url TEXT NOT NULL
 )""")
 
-original = ["ルミナス / 音ノ瀬らこ (Official MV)", "MklYo2c3QmM"]
-cur.execute("INSERT INTO music (title, url) VALUES (?, ?)", (original[0], original[1]))
-
 for item in response.json()["items"]:
     title = item["snippet"]["title"]
     url = item['snippet']['resourceId']['videoId']
-    cur.execute("INSERT INTO music (title, url) VALUES (?, ?)", (title, url))
+    cur.execute("INSERT INTO talents_covers (title, url) VALUES (?, ?)", (title, url))
+
+while response.json().get("nextPageToken"):
+    next_page_token = response.json()["nextPageToken"]
+    response = requests.get(
+        "https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&playlistId=PLp8b6eqrLbDoG1zpmBNq8fklvtkbelcBM&maxResults=50&pageToken=" + next_page_token,
+        params={"key": API_KEY})
+        
+    for item in response.json()["items"]:
+        title = item["snippet"]["title"]
+        url = item['snippet']['resourceId']['videoId']
+        cur.execute("INSERT INTO talents_covers (title, url) VALUES (?, ?)", (title, url))
 
 con.commit()
 
@@ -95,3 +103,5 @@ subprocess.run([
     "-fflags", "nobuffer",
     "-flags", "low_delay",
 ])
+
+con.close()
